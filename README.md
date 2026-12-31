@@ -11,14 +11,14 @@ A to-do list app built with MongoDB, Express, React and Node. Tasks are split in
 - Clear all completed tasks
 - Optional due date, overdue tasks are highlighted
 - Search, filter by status and sort (newest, oldest, due date, A-Z, custom order)
-- Drag and drop to reorder tasks
+- Drag and drop to reorder tasks (mouse, touch and keyboard), saved to the database
 - Task stats with progress bar
 - Smooth delete animation, loading skeletons and error messages
 - Responsive on mobile, tablet and desktop
 
 ## Tech Stack
 
-- **Frontend:** React 18, Vite, Material UI, Tailwind CSS, Axios
+- **Frontend:** React 18, Vite, Material UI, Tailwind CSS, Axios, dnd-kit
 - **Backend:** Node.js, Express, Mongoose, Joi, JWT, bcrypt
 - **Database:** MongoDB
 
@@ -85,6 +85,10 @@ npm run dev
 Open http://localhost:5173. In development Vite proxies `/api` to the backend, so no extra config is needed.
 
 > Port 5001 is used because port 5000 is taken by AirPlay on macOS.
+
+## Drag and Drop
+
+Use the handle on the left of a task to drag it. The order is saved, so it stays the same after a refresh. Drag and drop is available when sorting by **My order** and the search box is empty.
 
 ## Environment Variables
 

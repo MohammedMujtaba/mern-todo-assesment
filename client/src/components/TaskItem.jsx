@@ -5,12 +5,24 @@ import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlin
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
+import { useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { colors } from '../theme';
 import { formatDate, isOverdue } from '../utils/date';
 
-const TaskItem = ({ task, isDraggable, dragHandlers, isDragOver, onToggle, onEdit, onDelete }) => {
+const TaskItem = ({ task, isDraggable, onToggle, onEdit, onDelete }) => {
   const [isBusy, setIsBusy] = useState(false);
   const overdue = isOverdue(task);
+
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: task._id, disabled: !isDraggable });
 
   const runAction = async (action) => {
     setIsBusy(true);
@@ -20,16 +32,28 @@ const TaskItem = ({ task, isDraggable, dragHandlers, isDragOver, onToggle, onEdi
 
   return (
     <div
-      draggable={isDraggable}
-      {...dragHandlers}
-      className="group flex items-center gap-1 sm:gap-2"
-      style={{ opacity: isBusy ? 0.6 : 1 }}
+      ref={setNodeRef}
+      className="group relative flex items-center gap-1 rounded-xl sm:gap-2"
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition,
+        opacity: isBusy ? 0.6 : 1,
+        zIndex: isDragging ? 10 : 'auto',
+        background: isDragging ? '#fff' : 'transparent',
+        boxShadow: isDragging ? '0 8px 20px rgba(0, 0, 0, 0.12)' : 'none',
+      }}
     >
       {isDraggable && (
-        <DragIndicatorRoundedIcon
-          fontSize="small"
-          className="cursor-grab opacity-30 group-hover:opacity-70"
-        />
+        <button
+          ref={setActivatorNodeRef}
+          {...attributes}
+          {...listeners}
+          aria-label="Drag to reorder"
+          className="flex touch-none items-center rounded p-1 text-gray-400 hover:text-gray-600"
+          style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+        >
+          <DragIndicatorRoundedIcon fontSize="small" />
+        </button>
       )}
 
       <Checkbox
@@ -43,7 +67,7 @@ const TaskItem = ({ task, isDraggable, dragHandlers, isDragOver, onToggle, onEdi
 
       <div
         className="flex min-w-0 flex-1 items-center gap-2 border-b py-3"
-        style={{ borderColor: isDragOver ? colors.orange : colors.line }}
+        style={{ borderColor: isDragging ? 'transparent' : colors.line }}
       >
         <div className="min-w-0 flex-1">
           <Typography

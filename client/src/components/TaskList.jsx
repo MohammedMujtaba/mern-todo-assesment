@@ -1,7 +1,21 @@
-import { useState } from 'react';
 import { TransitionGroup } from 'react-transition-group';
 import { Button, Collapse, Skeleton, Typography } from '@mui/material';
 import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined';
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import TaskItem from './TaskItem';
 import { colors } from '../theme';
 
@@ -17,39 +31,18 @@ const TaskList = ({
   onReorder,
   onClearCompleted,
 }) => {
-  const [draggedId, setDraggedId] = useState(null);
-  const [dragOverId, setDragOverId] = useState(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
 
-  const moveTask = (targetId) => {
-    if (!draggedId || draggedId === targetId) return;
+  const handleDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
 
-    const reordered = [...tasks];
-    const fromIndex = reordered.findIndex((task) => task._id === draggedId);
-    const toIndex = reordered.findIndex((task) => task._id === targetId);
-    const [movedTask] = reordered.splice(fromIndex, 1);
-    reordered.splice(toIndex, 0, movedTask);
-
-    onReorder(reordered);
+    const oldIndex = tasks.findIndex((task) => task._id === active.id);
+    const newIndex = tasks.findIndex((task) => task._id === over.id);
+    onReorder(arrayMove(tasks, oldIndex, newIndex));
   };
-
-  const resetDrag = () => {
-    setDraggedId(null);
-    setDragOverId(null);
-  };
-
-  const getDragHandlers = (task) => ({
-    onDragStart: () => setDraggedId(task._id),
-    onDragOver: (event) => {
-      event.preventDefault();
-      setDragOverId(task._id);
-    },
-    onDrop: (event) => {
-      event.preventDefault();
-      moveTask(task._id);
-      resetDrag();
-    },
-    onDragEnd: resetDrag,
-  });
 
   const renderContent = () => {
     if (isLoading) {
@@ -65,21 +58,28 @@ const TaskList = ({
     }
 
     return (
-      <TransitionGroup>
-        {tasks.map((task) => (
-          <Collapse key={task._id}>
-            <TaskItem
-              task={task}
-              isDraggable={isDraggable}
-              isDragOver={dragOverId === task._id && draggedId !== task._id}
-              dragHandlers={isDraggable ? getDragHandlers(task) : {}}
-              onToggle={onToggle}
-              onEdit={onEdit}
-              onDelete={onDelete}
-            />
-          </Collapse>
-        ))}
-      </TransitionGroup>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        modifiers={[restrictToVerticalAxis]}
+        onDragEnd={handleDragEnd}
+      >
+        <SortableContext items={tasks.map((task) => task._id)} strategy={verticalListSortingStrategy}>
+          <TransitionGroup>
+            {tasks.map((task) => (
+              <Collapse key={task._id}>
+                <TaskItem
+                  task={task}
+                  isDraggable={isDraggable}
+                  onToggle={onToggle}
+                  onEdit={onEdit}
+                  onDelete={onDelete}
+                />
+              </Collapse>
+            ))}
+          </TransitionGroup>
+        </SortableContext>
+      </DndContext>
     );
   };
 
