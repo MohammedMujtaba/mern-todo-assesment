@@ -9,12 +9,10 @@ const SORTS = {
   title: { title: 1 },
 };
 
-// only let these fields through from the request body
-function pickTaskFields(body) {
-  const data = {};
-  ['title', 'category', 'completed', 'dueDate'].forEach((key) => {
-    if (body[key] !== undefined) data[key] = body[key];
-  });
+// body is already checked by joi, unknown fields are stripped there.
+// an empty due date means the user removed it
+function cleanTaskData(body) {
+  const data = { ...body };
   if (data.dueDate === '') data.dueDate = null;
   return data;
 }
@@ -50,7 +48,7 @@ async function getTasks(userId, { category, status, search, sort } = {}) {
 }
 
 async function createTask(userId, body) {
-  const data = pickTaskFields(body);
+  const data = cleanTaskData(body);
 
   // new tasks go on top of the list
   const first = await Task.findOne({ user: userId }).sort({ position: 1 });
@@ -61,7 +59,7 @@ async function createTask(userId, body) {
 
 async function updateTask(id, userId, body) {
   const task = await getTaskById(id, userId);
-  Object.assign(task, pickTaskFields(body));
+  Object.assign(task, cleanTaskData(body));
   return task.save();
 }
 
@@ -83,10 +81,6 @@ async function clearCompleted(userId) {
 }
 
 async function reorderTasks(userId, ids) {
-  if (!Array.isArray(ids) || ids.length === 0) {
-    throw new ApiError(400, 'ids must be a non empty array');
-  }
-
   const ops = ids.map((id, index) => ({
     updateOne: {
       filter: { _id: id, user: userId },

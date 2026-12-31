@@ -20,7 +20,7 @@ A to-do list app built with MongoDB, Express, React and Node. Tasks are split in
 ## Tech
 
 - **Frontend:** React 18 (Vite), Axios, plain CSS
-- **Backend:** Node.js, Express, Mongoose, JWT, bcrypt
+- **Backend:** Node.js, Express, Mongoose, Joi, JWT, bcrypt
 - **Database:** MongoDB
 
 ## Project structure
@@ -39,7 +39,8 @@ mern-todo/
         ├── config/      db connection
         ├── controllers/ handle req / res only
         ├── services/    business logic + database queries
-        ├── middleware/  auth + error handler
+        ├── validators/  joi schemas for request validation
+        ├── middleware/  auth, validation, error handler
         ├── models/      User, Task
         ├── routes/
         └── utils/
@@ -146,6 +147,8 @@ Example task body:
   "dueDate": "2027-01-10"
 }
 ```
+
+Requests are validated with Joi before they reach the controller (body, query params and ids). Mongoose validation is still there as a second check at the database level.
 
 Errors come back as `{ "message": "..." }` with a proper status code (400 validation, 401 auth, 404 not found, etc).
 

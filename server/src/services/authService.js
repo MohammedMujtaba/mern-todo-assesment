@@ -16,7 +16,7 @@ function toAuthResponse(user) {
 }
 
 async function register({ name, email, password }) {
-  const exists = await User.findOne({ email: (email || '').toLowerCase() });
+  const exists = await User.findOne({ email });
   if (exists) throw new ApiError(409, 'An account with this email already exists');
 
   const user = await User.create({ name, email, password });
@@ -24,9 +24,7 @@ async function register({ name, email, password }) {
 }
 
 async function login({ email, password }) {
-  if (!email || !password) throw new ApiError(400, 'Email and password are required');
-
-  const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+  const user = await User.findOne({ email }).select('+password');
   if (!user || !(await user.matchPassword(password))) {
     throw new ApiError(401, 'Invalid email or password');
   }
