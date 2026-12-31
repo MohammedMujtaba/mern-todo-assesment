@@ -1,81 +1,80 @@
 # MERN Todo App
 
-A to-do list app built with MongoDB, Express, React and Node. Tasks are split into Personal and Professional categories, and each user only sees their own tasks (JWT login).
+A to-do list app built with MongoDB, Express, React and Node. Tasks are split into Personal and Professional categories, and every user only sees their own tasks.
 
 ## Features
 
-- Register / login with JWT, tasks are per user
-- Add, edit, delete tasks
-- Mark tasks completed or pending
+- Register / login with JWT (stored in an httpOnly cookie)
+- Personal and Professional tabs
+- Add, edit and delete tasks
+- Mark tasks as completed or pending
 - Clear all completed tasks
-- Personal / Professional categories with filter tabs
-- Search by title, filter by status
 - Optional due date, overdue tasks are highlighted
-- Sort by newest, oldest, due date, A-Z or your own order
-- Drag and drop to reorder (when sort is "My order")
-- Stats at the top (total, pending, completed, overdue, progress)
-- Delete animation, loading skeletons, error messages
-- Responsive for mobile, tablet and desktop
+- Search, filter by status and sort (newest, oldest, due date, A-Z, custom order)
+- Drag and drop to reorder tasks
+- Task stats with progress bar
+- Smooth delete animation, loading skeletons and error messages
+- Responsive on mobile, tablet and desktop
 
-## Tech
+## Tech Stack
 
-- **Frontend:** React 18 (Vite), Axios, plain CSS
+- **Frontend:** React 18, Vite, Material UI, Tailwind CSS, Axios
 - **Backend:** Node.js, Express, Mongoose, Joi, JWT, bcrypt
 - **Database:** MongoDB
 
-## Project structure
+## Project Structure
 
 ```
 mern-todo/
-├── client/              React app
+├── client/
 │   └── src/
-│       ├── api/         axios instance + api calls
-│       ├── components/  UI components
-│       ├── context/     auth context
-│       ├── hooks/       useTasks, useDebounce
-│       └── pages/       AuthPage, TasksPage
-└── server/              Express API
+│       ├── components/     UI components
+│       ├── context/        AuthContext
+│       ├── hooks/          useTasks, useDebounce
+│       ├── pages/          AuthPage, DashboardPage
+│       ├── services/       axios instance and API calls
+│       ├── utils/          date helpers
+│       └── theme.js        MUI theme and colors
+└── server/
     └── src/
-        ├── config/      db connection
-        ├── controllers/ handle req / res only
-        ├── services/    business logic + database queries
-        ├── validators/  joi schemas for request validation
-        ├── middleware/  auth, validation, error handler
-        ├── models/      User, Task
-        ├── routes/
-        └── utils/
+        ├── config/         database connection
+        ├── middlewares/    auth, validation, error handling
+        ├── modules/
+        │   ├── auth/       user model, routes, controller, service, validation
+        │   └── tasks/      task model, routes, controller, service, validation
+        ├── utils/          ApiError, catchAsync
+        ├── app.js
+        └── server.js
 ```
 
-## Getting started
+Each module keeps its own routes, controller, service, model and validation. Controllers only handle the request and response, services hold the business logic and database queries.
 
-You need Node.js 18+ and MongoDB, either running locally or a MongoDB Atlas connection string.
+## Getting Started
 
-### 1. Clone
+### Prerequisites
+
+- Node.js 18+
+- MongoDB running locally, or a MongoDB Atlas connection string
+
+### 1. Clone the repo
 
 ```bash
 git clone https://github.com/MohammedMujtaba/mern-todo.git
 cd mern-todo
 ```
 
-### 2. Backend
+### 2. Run the backend
 
 ```bash
 cd server
 npm install
 cp .env.example .env
-```
-
-Open `.env` and set `MONGO_URI` and `JWT_SECRET`, then run:
-
-```bash
 npm run dev
 ```
 
-The API runs on http://localhost:5001.
+Update `MONGO_URI` and `JWT_SECRET` in `.env` before starting. The API runs on http://localhost:5001.
 
-### 3. Frontend
-
-In a new terminal:
+### 3. Run the frontend
 
 ```bash
 cd client
@@ -83,62 +82,65 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Vite proxies `/api` requests to the backend, so you don't need to set anything for local dev. If the API is hosted somewhere else, copy `client/.env.example` to `client/.env` and set `VITE_API_URL`.
+Open http://localhost:5173. In development Vite proxies `/api` to the backend, so no extra config is needed.
 
-> I used port 5001 instead of 5000 because on macOS port 5000 is taken by AirPlay.
+> Port 5001 is used because port 5000 is taken by AirPlay on macOS.
 
-## Environment variables
+## Environment Variables
 
-**server/.env**
+### server/.env
 
-| Name | Description |
+| Variable | Description |
 | --- | --- |
-| `PORT` | API port (default 5001) |
+| `PORT` | API port, default `5001` |
+| `NODE_ENV` | `development` or `production` |
 | `MONGO_URI` | MongoDB connection string |
 | `JWT_SECRET` | secret used to sign tokens |
-| `JWT_EXPIRES_IN` | token lifetime, e.g. `7d` |
 | `CLIENT_URL` | frontend URL allowed by CORS |
 
-**client/.env**
+### client/.env
 
-| Name | Description |
+| Variable | Description |
 | --- | --- |
-| `VITE_API_URL` | backend URL, leave empty in dev |
+| `VITE_API_URL` | backend URL, leave empty in development |
 
 ## API
 
-All `/api/tasks` routes need an `Authorization: Bearer <token>` header.
+The token is sent in an httpOnly cookie, so all `/api/tasks` routes just need the user to be logged in.
 
 ### Auth
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| POST | `/api/auth/register` | create account `{ name, email, password }` |
-| POST | `/api/auth/login` | login `{ email, password }` |
-| GET | `/api/auth/me` | current user |
+| POST | `/api/auth/register` | create an account |
+| POST | `/api/auth/login` | log in |
+| POST | `/api/auth/logout` | log out |
+| GET | `/api/auth/me` | get the logged in user |
 
 ### Tasks
 
 | Method | Endpoint | Description |
 | --- | --- | --- |
-| POST | `/api/tasks` | create task |
+| POST | `/api/tasks` | create a task |
 | GET | `/api/tasks` | get all tasks |
-| GET | `/api/tasks/:id` | get one task |
-| PUT | `/api/tasks/:id` | update task |
+| GET | `/api/tasks/:id` | get a single task |
+| PUT | `/api/tasks/:id` | update a task |
 | PATCH | `/api/tasks/:id/toggle` | toggle completed / pending |
-| DELETE | `/api/tasks/:id` | delete task |
+| DELETE | `/api/tasks/:id` | delete a task |
 | DELETE | `/api/tasks/completed` | delete all completed tasks |
-| PATCH | `/api/tasks/reorder` | save drag and drop order `{ ids: [] }` |
-| GET | `/api/tasks/stats` | counts for the dashboard |
+| PATCH | `/api/tasks/reorder` | save the drag and drop order |
+| GET | `/api/tasks/stats` | task counts |
 
-`GET /api/tasks` query params (all optional):
+`GET /api/tasks` supports these optional query params:
 
-- `category` - `Personal` or `Professional`
-- `status` - `pending` or `completed`
-- `search` - text to match in the title
-- `sort` - `manual` (default), `newest`, `oldest`, `dueDate`, `title`
+| Param | Values |
+| --- | --- |
+| `category` | `Personal`, `Professional` |
+| `status` | `all`, `pending`, `completed` |
+| `search` | any text |
+| `sort` | `custom`, `newest`, `oldest`, `dueDate`, `title` |
 
-Example task body:
+Example request body:
 
 ```json
 {
@@ -148,22 +150,16 @@ Example task body:
 }
 ```
 
-Requests are validated with Joi before they reach the controller (body, query params and ids). Mongoose validation is still there as a second check at the database level.
+Requests are validated with Joi. Errors are returned as `{ "message": "..." }` with the right status code.
 
-Errors come back as `{ "message": "..." }` with a proper status code (400 validation, 401 auth, 404 not found, etc).
-
-## Task model
+## Task Schema
 
 | Field | Type | Notes |
 | --- | --- | --- |
-| title | String | required, max 200 chars |
-| category | String | `Personal` or `Professional` |
-| completed | Boolean | default false |
-| dueDate | Date | optional |
-| position | Number | used for manual ordering |
-| user | ObjectId | owner of the task |
-| createdAt / updatedAt | Date | added by Mongoose timestamps |
-
-## Notes
-
-- Drag and drop uses the native HTML5 drag API, so it works on desktop browsers. It's turned off while searching or when another sort is selected, since the order wouldn't make sense there.
+| `title` | String | required, max 200 characters |
+| `category` | String | `Personal` or `Professional` |
+| `isCompleted` | Boolean | default `false` |
+| `dueDate` | Date | optional |
+| `order` | Number | used for custom ordering |
+| `user` | ObjectId | owner of the task |
+| `createdAt` / `updatedAt` | Date | added by Mongoose |
