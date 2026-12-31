@@ -8,11 +8,17 @@ export const AuthProvider = ({ children }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isCurrent = true;
+
     authService
       .getCurrentUser()
-      .then(setUser)
-      .catch(() => setUser(null))
-      .finally(() => setIsLoading(false));
+      .then((currentUser) => isCurrent && setUser(currentUser))
+      .catch(() => isCurrent && setUser(null))
+      .finally(() => isCurrent && setIsLoading(false));
+
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
   const login = async (credentials) => setUser(await authService.login(credentials));
@@ -20,8 +26,11 @@ export const AuthProvider = ({ children }) => {
   const register = async (data) => setUser(await authService.register(data));
 
   const logout = async () => {
-    await authService.logout();
-    setUser(null);
+    try {
+      await authService.logout();
+    } finally {
+      setUser(null);
+    }
   };
 
   return (
