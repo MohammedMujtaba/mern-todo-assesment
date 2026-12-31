@@ -37,7 +37,8 @@ mern-todo/
 └── server/              Express API
     └── src/
         ├── config/      db connection
-        ├── controllers/
+        ├── controllers/ handle req / res only
+        ├── services/    business logic + database queries
         ├── middleware/  auth + error handler
         ├── models/      User, Task
         ├── routes/
