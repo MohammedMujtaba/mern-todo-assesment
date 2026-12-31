@@ -9,23 +9,32 @@ import {
   TextField,
 } from '@mui/material';
 import { toInputDate } from '../utils/date';
+import { validateTaskTitle } from '../utils/validation';
 
 const EditTaskDialog = ({ task, onClose, onSave }) => {
   const [form, setForm] = useState({ title: '', category: 'Personal', dueDate: '' });
   const [isSaving, setIsSaving] = useState(false);
+  const [titleError, setTitleError] = useState('');
 
   useEffect(() => {
     if (task) {
       setForm({ title: task.title, category: task.category, dueDate: toInputDate(task.dueDate) });
+      setTitleError('');
     }
   }, [task]);
 
   const handleChange = (event) => {
     setForm({ ...form, [event.target.name]: event.target.value });
+    if (event.target.name === 'title' && titleError) setTitleError('');
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+
+    const error = validateTaskTitle(form.title);
+    setTitleError(error);
+    if (error) return;
+
     setIsSaving(true);
     const isSaved = await onSave(task._id, {
       title: form.title.trim(),
@@ -38,7 +47,7 @@ const EditTaskDialog = ({ task, onClose, onSave }) => {
 
   return (
     <Dialog open={Boolean(task)} onClose={onClose} fullWidth maxWidth="xs">
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} noValidate>
         <DialogTitle>Edit task</DialogTitle>
         <DialogContent className="flex flex-col gap-4" sx={{ pt: '8px !important' }}>
           <TextField
@@ -46,9 +55,9 @@ const EditTaskDialog = ({ task, onClose, onSave }) => {
             label="Title"
             value={form.title}
             onChange={handleChange}
-            required
+            error={Boolean(titleError)}
+            helperText={titleError}
             autoFocus
-            slotProps={{ htmlInput: { maxLength: 200 } }}
           />
           <TextField select name="category" label="Category" value={form.category} onChange={handleChange}>
             <MenuItem value="Personal">Personal</MenuItem>
@@ -67,7 +76,7 @@ const EditTaskDialog = ({ task, onClose, onSave }) => {
           <Button onClick={onClose} color="inherit">
             Cancel
           </Button>
-          <Button type="submit" variant="contained" disableElevation disabled={isSaving || !form.title.trim()}>
+          <Button type="submit" variant="contained" disableElevation disabled={isSaving}>
             Save
           </Button>
         </DialogActions>
