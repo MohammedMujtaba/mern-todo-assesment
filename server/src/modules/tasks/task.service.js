@@ -82,19 +82,11 @@ export const getTaskStats = async (userId) => {
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
 
-  const [total, completed, overdue, personal] = await Promise.all([
+  const [total, completed, overdue] = await Promise.all([
     Task.countDocuments({ user: userId }),
     Task.countDocuments({ user: userId, isCompleted: true }),
     Task.countDocuments({ user: userId, isCompleted: false, dueDate: { $lt: today } }),
-    Task.countDocuments({ user: userId, category: 'Personal' }),
   ]);
 
-  return {
-    total,
-    completed,
-    pending: total - completed,
-    overdue,
-    personal,
-    professional: total - personal,
-  };
+  return { total, completed, pending: total - completed, overdue };
 };

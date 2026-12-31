@@ -133,14 +133,7 @@ test.describe('Tasks REST API', () => {
     await request.patch(`/api/tasks/${done._id}/toggle`);
 
     const stats = await (await request.get('/api/tasks/stats')).json();
-    expect(stats).toEqual({
-      total: 2,
-      completed: 1,
-      pending: 1,
-      overdue: 1,
-      personal: 1,
-      professional: 1,
-    });
+    expect(stats).toEqual({ total: 2, completed: 1, pending: 1, overdue: 1 });
   });
 
   test('validates request data', async ({ request }) => {

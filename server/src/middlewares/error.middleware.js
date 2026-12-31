@@ -15,11 +15,6 @@ export const errorHandler = (err, req, res, next) => {
       .join(', ');
   }
 
-  if (err instanceof mongoose.Error.CastError) {
-    statusCode = 400;
-    message = 'Invalid id';
-  }
-
   if (err.code === 11000) {
     statusCode = 409;
     message = 'Email is already registered';
