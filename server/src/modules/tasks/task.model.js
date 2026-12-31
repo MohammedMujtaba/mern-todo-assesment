@@ -1,24 +1,21 @@
-const mongoose = require('mongoose');
+import mongoose from 'mongoose';
 
-const CATEGORIES = ['Personal', 'Professional'];
+export const CATEGORIES = ['Personal', 'Professional'];
 
 const taskSchema = new mongoose.Schema(
   {
     title: {
       type: String,
-      required: [true, 'Task title is required'],
+      required: [true, 'Title is required'],
       trim: true,
-      maxlength: [200, 'Title can be max 200 characters'],
+      maxlength: [200, 'Title must be at most 200 characters'],
     },
     category: {
       type: String,
-      enum: {
-        values: CATEGORIES,
-        message: 'Category must be Personal or Professional',
-      },
+      enum: { values: CATEGORIES, message: 'Category must be Personal or Professional' },
       default: 'Personal',
     },
-    completed: {
+    isCompleted: {
       type: Boolean,
       default: false,
     },
@@ -26,8 +23,7 @@ const taskSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
-    // used for drag and drop ordering
-    position: {
+    order: {
       type: Number,
       default: 0,
     },
@@ -41,6 +37,6 @@ const taskSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-taskSchema.statics.CATEGORIES = CATEGORIES;
+const Task = mongoose.model('Task', taskSchema);
 
-module.exports = mongoose.model('Task', taskSchema);
+export default Task;

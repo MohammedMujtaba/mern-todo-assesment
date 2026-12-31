@@ -1,21 +1,19 @@
-const express = require('express');
-const cors = require('cors');
-const morgan = require('morgan');
-
-const authRoutes = require('./routes/auth');
-const taskRoutes = require('./routes/tasks');
-const { notFound, errorHandler } = require('./middleware/error');
+import express from 'express';
+import cors from 'cors';
+import cookieParser from 'cookie-parser';
+import morgan from 'morgan';
+import authRoutes from './modules/auth/auth.routes.js';
+import taskRoutes from './modules/tasks/task.routes.js';
+import { notFound, errorHandler } from './middlewares/error.middleware.js';
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json());
+app.use(cookieParser());
+app.use(morgan('dev'));
 
-if (process.env.NODE_ENV !== 'test') {
-  app.use(morgan('dev'));
-}
-
-app.get('/api/health', (req, res) => res.json({ ok: true }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
@@ -23,4 +21,4 @@ app.use('/api/tasks', taskRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-module.exports = app;
+export default app;
