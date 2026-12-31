@@ -101,6 +101,22 @@ test.describe('Tasks REST API', () => {
     expect(remaining.map((task) => task.title)).toEqual(['Not done']);
   });
 
+  test('DELETE /api/tasks/completed?category= only clears that category', async ({ request }) => {
+    const personal = await createTask(request, { title: 'Personal done', category: 'Personal' });
+    const work = await createTask(request, { title: 'Work done', category: 'Professional' });
+    await request.patch(`/api/tasks/${personal._id}/toggle`);
+    await request.patch(`/api/tasks/${work._id}/toggle`);
+
+    const response = await request.delete('/api/tasks/completed?category=Personal');
+    expect(await response.json()).toMatchObject({ deletedCount: 1 });
+
+    const remaining = await (await request.get('/api/tasks')).json();
+    expect(remaining.map((task) => task.title)).toEqual(['Work done']);
+
+    const invalid = await request.delete('/api/tasks/completed?category=Other');
+    expect(invalid.status()).toBe(400);
+  });
+
   test('PATCH /api/tasks/reorder saves the new order', async ({ request }) => {
     const first = await createTask(request, { title: 'First' });
     const second = await createTask(request, { title: 'Second' });

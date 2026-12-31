@@ -103,8 +103,15 @@ test.describe('Tasks', () => {
     await expect(taskRow(page, 'Delete me')).toHaveCount(0);
   });
 
-  test('clears all completed tasks', async ({ page }) => {
+  test('clears completed tasks in the current category only', async ({ page }) => {
     const clearButton = page.getByRole('button', { name: 'Clear Completed' });
+
+    await page.getByRole('tab', { name: 'Professional' }).click();
+    await addTask(page, 'Work done');
+    await taskRow(page, 'Work done').getByRole('checkbox').check();
+    await expect(taskRow(page, 'Work done').getByRole('checkbox')).toBeChecked();
+    await page.getByRole('tab', { name: 'Personal' }).click();
+
     await addTask(page, 'Done 1');
     await addTask(page, 'Done 2');
     await addTask(page, 'Not done');
@@ -120,6 +127,9 @@ test.describe('Tasks', () => {
     await expect(taskRow(page, 'Done 2')).toHaveCount(0);
     await expect(taskRow(page, 'Not done')).toBeVisible();
     await expect(clearButton).toBeDisabled();
+
+    await page.getByRole('tab', { name: 'Professional' }).click();
+    await expect(taskRow(page, 'Work done')).toBeVisible();
   });
 
   test('searches tasks by title', async ({ page }) => {

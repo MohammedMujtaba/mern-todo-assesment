@@ -12,6 +12,7 @@ export const toggleTaskStatus = (id) => api.patch(`/tasks/${id}/toggle`).then((r
 
 export const deleteTask = (id) => api.delete(`/tasks/${id}`).then((res) => res.data);
 
-export const deleteCompletedTasks = () => api.delete('/tasks/completed').then((res) => res.data);
+export const deleteCompletedTasks = (category) =>
+  api.delete('/tasks/completed', { params: { category } }).then((res) => res.data);
 
 export const reorderTasks = (ids) => api.patch('/tasks/reorder', { ids }).then((res) => res.data);

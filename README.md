@@ -144,7 +144,7 @@ The token is sent in an httpOnly cookie, so all `/api/tasks` routes just need th
 | PUT | `/api/tasks/:id` | update a task |
 | PATCH | `/api/tasks/:id/toggle` | toggle completed / pending |
 | DELETE | `/api/tasks/:id` | delete a task |
-| DELETE | `/api/tasks/completed` | delete all completed tasks |
+| DELETE | `/api/tasks/completed` | delete all completed tasks, or only one category with `?category=` |
 | PATCH | `/api/tasks/reorder` | save the drag and drop order |
 | GET | `/api/tasks/stats` | task counts |
 

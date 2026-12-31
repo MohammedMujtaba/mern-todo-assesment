@@ -67,7 +67,7 @@ const useTasks = ({ category, status, search, sort }) => {
 
   const deleteCompletedTasks = withRefetch(async () => {
     await Promise.allSettled([...pendingToggles.current]);
-    return taskService.deleteCompletedTasks();
+    return taskService.deleteCompletedTasks(category);
   });
 
   const reorderTasks = async (reorderedTasks) => {

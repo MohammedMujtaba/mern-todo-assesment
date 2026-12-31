@@ -47,6 +47,10 @@ export const reorderTasksSchema = Joi.object({
   }),
 });
 
+export const deleteCompletedQuerySchema = Joi.object({
+  category,
+});
+
 export const getTasksQuerySchema = Joi.object({
   category: Joi.string().valid(...CATEGORIES),
   status: Joi.string().valid('all', 'pending', 'completed'),

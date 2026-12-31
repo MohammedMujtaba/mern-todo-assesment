@@ -59,8 +59,11 @@ export const deleteTask = async (id, userId) => {
   return task;
 };
 
-export const deleteCompletedTasks = async (userId) => {
-  const { deletedCount } = await Task.deleteMany({ user: userId, isCompleted: true });
+export const deleteCompletedTasks = async (userId, { category } = {}) => {
+  const filter = { user: userId, isCompleted: true };
+  if (category) filter.category = category;
+
+  const { deletedCount } = await Task.deleteMany(filter);
   return deletedCount;
 };
 

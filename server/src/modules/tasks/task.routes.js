@@ -8,6 +8,7 @@ import {
   taskIdSchema,
   reorderTasksSchema,
   getTasksQuerySchema,
+  deleteCompletedQuerySchema,
 } from './task.validation.js';
 
 const router = Router();
@@ -15,7 +16,11 @@ const router = Router();
 router.use(authenticate);
 
 router.get('/stats', taskController.getTaskStats);
-router.delete('/completed', taskController.deleteCompletedTasks);
+router.delete(
+  '/completed',
+  validate(deleteCompletedQuerySchema, 'query'),
+  taskController.deleteCompletedTasks
+);
 router.patch('/reorder', validate(reorderTasksSchema), taskController.reorderTasks);
 
 router

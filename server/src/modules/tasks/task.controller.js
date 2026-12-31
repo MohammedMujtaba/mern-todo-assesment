@@ -32,7 +32,7 @@ export const deleteTask = catchAsync(async (req, res) => {
 });
 
 export const deleteCompletedTasks = catchAsync(async (req, res) => {
-  const deletedCount = await taskService.deleteCompletedTasks(req.user.id);
+  const deletedCount = await taskService.deleteCompletedTasks(req.user.id, req.query);
   res.json({ message: 'Completed tasks deleted', deletedCount });
 });
 
