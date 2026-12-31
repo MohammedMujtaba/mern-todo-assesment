@@ -33,6 +33,7 @@ const TaskItem = ({ task, isDraggable, onToggle, onEdit, onDelete }) => {
   return (
     <div
       ref={setNodeRef}
+      role="listitem"
       className="group relative flex items-center gap-1 rounded-xl sm:gap-2"
       style={{
         transform: CSS.Transform.toString(transform),

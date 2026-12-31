@@ -27,13 +27,14 @@ A to-do list app built with MongoDB, Express, React and Node. Tasks are split in
 ```
 mern-todo/
 ├── client/
+│   ├── e2e/                Playwright tests
 │   └── src/
 │       ├── components/     UI components
 │       ├── context/        AuthContext
 │       ├── hooks/          useTasks, useDebounce
 │       ├── pages/          AuthPage, DashboardPage
 │       ├── services/       axios instance and API calls
-│       ├── utils/          date helpers
+│       ├── utils/          date and validation helpers
 │       └── theme.js        MUI theme and colors
 └── server/
     └── src/
@@ -89,6 +90,18 @@ Open http://localhost:5173. In development Vite proxies `/api` to the backend, s
 ## Drag and Drop
 
 Use the handle on the left of a task to drag it. The order is saved, so it stays the same after a refresh. Drag and drop is available when sorting by **My order** and the search box is empty.
+
+## Testing
+
+End-to-end tests are written with [Playwright](https://playwright.dev) and cover the REST API, authentication, all task features, drag and drop, error handling and the layout on desktop, tablet and mobile.
+
+```bash
+cd client
+npx playwright install chromium
+npm run test:e2e
+```
+
+MongoDB must be running. Playwright starts its own API on port 5055 with a separate `todo_e2e` database and its own client on port 5174, so it does not touch your dev data. Run `npx playwright show-report` to see the HTML report.
 
 ## Environment Variables
 
