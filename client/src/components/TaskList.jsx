@@ -65,7 +65,7 @@ const TaskList = ({
         onDragEnd={handleDragEnd}
       >
         <SortableContext items={tasks.map((task) => task._id)} strategy={verticalListSortingStrategy}>
-          <TransitionGroup>
+          <TransitionGroup role="list" aria-label="Tasks">
             {tasks.map((task) => (
               <Collapse key={task._id}>
                 <TaskItem
@@ -85,10 +85,10 @@ const TaskList = ({
 
   return (
     <div
-      className="rounded-3xl px-3 pb-4 pt-3 sm:px-6"
+      className="flex flex-col rounded-3xl px-3 pb-4 pt-3 sm:px-6"
       style={{ background: colors.beige, minHeight: 320 }}
     >
-      {renderContent()}
+      <div className="flex-1">{renderContent()}</div>
 
       <div className="mt-6 flex justify-end">
         <Button

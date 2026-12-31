@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, InputBase, Tooltip, Typography } from '@mui/material';
+import { Button, Divider, InputBase, Tooltip, Typography } from '@mui/material';
 import { validateTaskTitle } from '../utils/validation';
 import { colors } from '../theme';
 
@@ -21,13 +21,17 @@ const AddTaskForm = ({ onAdd }) => {
     setError(titleError);
     if (titleError) return;
 
+    const newTask = { title: title.trim(), dueDate: dueDate || null };
+    setTitle('');
+    setDueDate('');
     setIsSaving(true);
-    const isAdded = await onAdd({ title: title.trim(), dueDate: dueDate || null });
+
+    const isAdded = await onAdd(newTask);
     setIsSaving(false);
 
-    if (isAdded) {
-      setTitle('');
-      setDueDate('');
+    if (!isAdded) {
+      setTitle(newTask.title);
+      setDueDate(dueDate);
     }
   };
 
@@ -46,6 +50,12 @@ const AddTaskForm = ({ onAdd }) => {
           inputProps={{ 'aria-label': 'Task title', 'aria-invalid': Boolean(error) }}
           className="flex-1 pl-5"
           sx={{ fontSize: { xs: 15, sm: 18 } }}
+        />
+        <Divider
+          orientation="vertical"
+          flexItem
+          className="hidden sm:block"
+          sx={{ my: 1.5, mr: 2, borderColor: colors.line }}
         />
         <Tooltip title="Due date (optional)">
           <InputBase
