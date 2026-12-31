@@ -1,65 +1,107 @@
 import { useState } from 'react';
+import { TransitionGroup } from 'react-transition-group';
+import { Button, Collapse, Skeleton, Typography } from '@mui/material';
+import DeleteSweepOutlinedIcon from '@mui/icons-material/DeleteSweepOutlined';
 import TaskItem from './TaskItem';
+import { colors } from '../theme';
 
-function TaskList({ tasks, loading, removing, draggable, onToggle, onEdit, onDelete, onReorder }) {
-  const [dragId, setDragId] = useState(null);
-  const [overId, setOverId] = useState(null);
+const TaskList = ({
+  tasks,
+  isLoading,
+  isFiltered,
+  isDraggable,
+  hasCompleted,
+  onToggle,
+  onEdit,
+  onDelete,
+  onReorder,
+  onClearCompleted,
+}) => {
+  const [draggedId, setDraggedId] = useState(null);
+  const [dragOverId, setDragOverId] = useState(null);
 
-  if (loading && tasks.length === 0) {
-    return (
-      <div className="task-list">
-        {[1, 2, 3].map((n) => (
-          <div key={n} className="task-skeleton" />
-        ))}
-      </div>
-    );
-  }
+  const moveTask = (targetId) => {
+    if (!draggedId || draggedId === targetId) return;
 
-  if (tasks.length === 0) {
-    return <div className="empty">No tasks here. Add one above!</div>;
-  }
+    const reordered = [...tasks];
+    const fromIndex = reordered.findIndex((task) => task._id === draggedId);
+    const toIndex = reordered.findIndex((task) => task._id === targetId);
+    const [movedTask] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, movedTask);
 
-  const handleDrop = (targetId) => {
-    if (!dragId || dragId === targetId) return;
-
-    const list = [...tasks];
-    const from = list.findIndex((t) => t._id === dragId);
-    const to = list.findIndex((t) => t._id === targetId);
-    const [moved] = list.splice(from, 1);
-    list.splice(to, 0, moved);
-
-    onReorder(list);
+    onReorder(reordered);
   };
 
   const resetDrag = () => {
-    setDragId(null);
-    setOverId(null);
+    setDraggedId(null);
+    setDragOverId(null);
+  };
+
+  const getDragHandlers = (task) => ({
+    onDragStart: () => setDraggedId(task._id),
+    onDragOver: (event) => {
+      event.preventDefault();
+      setDragOverId(task._id);
+    },
+    onDrop: (event) => {
+      event.preventDefault();
+      moveTask(task._id);
+      resetDrag();
+    },
+    onDragEnd: resetDrag,
+  });
+
+  const renderContent = () => {
+    if (isLoading) {
+      return [1, 2, 3].map((key) => <Skeleton key={key} height={52} />);
+    }
+
+    if (tasks.length === 0) {
+      return (
+        <Typography color="text.secondary" className="py-10 text-center">
+          {isFiltered ? 'No matching tasks' : 'No tasks here yet'}
+        </Typography>
+      );
+    }
+
+    return (
+      <TransitionGroup>
+        {tasks.map((task) => (
+          <Collapse key={task._id}>
+            <TaskItem
+              task={task}
+              isDraggable={isDraggable}
+              isDragOver={dragOverId === task._id && draggedId !== task._id}
+              dragHandlers={isDraggable ? getDragHandlers(task) : {}}
+              onToggle={onToggle}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          </Collapse>
+        ))}
+      </TransitionGroup>
+    );
   };
 
   return (
-    <ul className={`task-list ${loading ? 'is-loading' : ''}`}>
-      {tasks.map((task) => (
-        <TaskItem
-          key={task._id}
-          task={task}
-          removing={removing.includes(task._id)}
-          draggable={draggable}
-          dragging={dragId === task._id}
-          dragOver={overId === task._id && dragId !== task._id}
-          onDragStart={() => setDragId(task._id)}
-          onDragOver={() => setOverId(task._id)}
-          onDrop={() => {
-            handleDrop(task._id);
-            resetDrag();
-          }}
-          onDragEnd={resetDrag}
-          onToggle={onToggle}
-          onEdit={onEdit}
-          onDelete={onDelete}
-        />
-      ))}
-    </ul>
+    <div
+      className="rounded-3xl px-3 pb-4 pt-3 sm:px-6"
+      style={{ background: colors.beige, minHeight: 320 }}
+    >
+      {renderContent()}
+
+      <div className="mt-6 flex justify-end">
+        <Button
+          size="small"
+          onClick={onClearCompleted}
+          disabled={!hasCompleted}
+          startIcon={<DeleteSweepOutlinedIcon />}
+        >
+          Clear Completed
+        </Button>
+      </div>
+    </div>
   );
-}
+};
 
 export default TaskList;

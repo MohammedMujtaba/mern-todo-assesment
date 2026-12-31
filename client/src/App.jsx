@@ -1,15 +1,20 @@
+import { CircularProgress } from '@mui/material';
 import { useAuth } from './context/AuthContext';
 import AuthPage from './pages/AuthPage';
-import TasksPage from './pages/TasksPage';
+import DashboardPage from './pages/DashboardPage';
 
-function App() {
-  const { user, checking } = useAuth();
+const App = () => {
+  const { user, isLoading } = useAuth();
 
-  if (checking) {
-    return <div className="page-loader">Loading...</div>;
+  if (isLoading) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        <CircularProgress />
+      </div>
+    );
   }
 
-  return user ? <TasksPage /> : <AuthPage />;
-}
+  return user ? <DashboardPage /> : <AuthPage />;
+};
 
 export default App;

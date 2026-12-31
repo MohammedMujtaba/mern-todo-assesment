@@ -1,168 +1,86 @@
 import { useState } from 'react';
+import { Checkbox, IconButton, Tooltip, Typography } from '@mui/material';
+import RadioButtonUncheckedRoundedIcon from '@mui/icons-material/RadioButtonUncheckedRounded';
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
+import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DragIndicatorRoundedIcon from '@mui/icons-material/DragIndicatorRounded';
+import { colors } from '../theme';
+import { formatDate, isOverdue } from '../utils/date';
 
-// due dates are saved as midnight UTC, so format them in UTC too
-// otherwise people behind UTC see the day before
-function formatDate(date) {
-  return new Date(date).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  });
-}
+const TaskItem = ({ task, isDraggable, dragHandlers, isDragOver, onToggle, onEdit, onDelete }) => {
+  const [isBusy, setIsBusy] = useState(false);
+  const overdue = isOverdue(task);
 
-function isOverdue(task) {
-  if (!task.dueDate || task.completed) return false;
-  const today = new Date().toLocaleDateString('en-CA'); // yyyy-mm-dd
-  return task.dueDate.slice(0, 10) < today;
-}
-
-function TaskItem({
-  task,
-  removing,
-  draggable,
-  dragging,
-  dragOver,
-  onDragStart,
-  onDragOver,
-  onDrop,
-  onDragEnd,
-  onToggle,
-  onEdit,
-  onDelete,
-}) {
-  const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState({});
-
-  const startEdit = () => {
-    setForm({
-      title: task.title,
-      category: task.category,
-      dueDate: task.dueDate ? task.dueDate.slice(0, 10) : '',
-    });
-    setEditing(true);
+  const runAction = async (action) => {
+    setIsBusy(true);
+    await action(task);
+    setIsBusy(false);
   };
-
-  const saveEdit = async (e) => {
-    e.preventDefault();
-    if (!form.title.trim()) return;
-
-    setBusy(true);
-    const ok = await onEdit(task._id, { ...form, title: form.title.trim() });
-    setBusy(false);
-    if (ok) setEditing(false);
-  };
-
-  const handleToggle = async () => {
-    setBusy(true);
-    await onToggle(task._id);
-    setBusy(false);
-  };
-
-  const handleDelete = async () => {
-    setBusy(true);
-    const ok = await onDelete(task._id);
-    if (!ok) setBusy(false);
-  };
-
-  const classes = ['task'];
-  if (task.completed) classes.push('done');
-  if (removing) classes.push('removing');
-  if (dragging) classes.push('dragging');
-  if (dragOver) classes.push('drag-over');
-
-  if (editing) {
-    return (
-      <li className="task editing">
-        <form className="edit-form" onSubmit={saveEdit}>
-          <input
-            autoFocus
-            value={form.title}
-            maxLength={200}
-            onChange={(e) => setForm({ ...form, title: e.target.value })}
-          />
-          <select
-            value={form.category}
-            onChange={(e) => setForm({ ...form, category: e.target.value })}
-          >
-            <option value="Personal">Personal</option>
-            <option value="Professional">Professional</option>
-          </select>
-          <input
-            type="date"
-            value={form.dueDate}
-            onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-          />
-          <div className="edit-actions">
-            <button className="btn btn-primary btn-sm" disabled={busy}>
-              Save
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEditing(false)}>
-              Cancel
-            </button>
-          </div>
-        </form>
-      </li>
-    );
-  }
 
   return (
-    <li
-      className={classes.join(' ')}
-      draggable={draggable}
-      onDragStart={(e) => {
-        e.dataTransfer.effectAllowed = 'move';
-        onDragStart();
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-        onDragOver();
-      }}
-      onDrop={(e) => {
-        e.preventDefault();
-        onDrop();
-      }}
-      onDragEnd={onDragEnd}
+    <div
+      draggable={isDraggable}
+      {...dragHandlers}
+      className="group flex items-center gap-1 sm:gap-2"
+      style={{ opacity: isBusy ? 0.6 : 1 }}
     >
-      {draggable && (
-        <span className="drag-handle" title="Drag to reorder">
-          ⋮⋮
-        </span>
+      {isDraggable && (
+        <DragIndicatorRoundedIcon
+          fontSize="small"
+          className="cursor-grab opacity-30 group-hover:opacity-70"
+        />
       )}
 
-      <input
-        type="checkbox"
-        className="task-check"
-        checked={task.completed}
-        onChange={handleToggle}
-        disabled={busy}
-        aria-label="Mark as completed"
+      <Checkbox
+        checked={task.isCompleted}
+        onChange={() => runAction(onToggle)}
+        disabled={isBusy}
+        icon={<RadioButtonUncheckedRoundedIcon sx={{ color: '#6B6B6B' }} />}
+        checkedIcon={<CheckCircleOutlineRoundedIcon />}
+        inputProps={{ 'aria-label': 'Toggle task status' }}
       />
 
-      <div className="task-body">
-        <span className="task-title">{task.title}</span>
-        <div className="task-meta">
-          <span className={`badge badge-${task.category.toLowerCase()}`}>{task.category}</span>
+      <div
+        className="flex min-w-0 flex-1 items-center gap-2 border-b py-3"
+        style={{ borderColor: isDragOver ? colors.orange : colors.line }}
+      >
+        <div className="min-w-0 flex-1">
+          <Typography
+            className="break-words"
+            sx={{
+              fontSize: { xs: 15, sm: 17 },
+              color: task.isCompleted ? '#BDBDBD' : colors.text,
+              textDecoration: task.isCompleted ? 'line-through' : 'none',
+            }}
+          >
+            {task.title}
+          </Typography>
           {task.dueDate && (
-            <span className={`due ${isOverdue(task) ? 'overdue' : ''}`}>
-              {isOverdue(task) ? 'Overdue · ' : 'Due '}
-              {formatDate(task.dueDate)}
-            </span>
+            <Typography variant="caption" sx={{ color: overdue ? '#D9534F' : colors.muted }}>
+              {overdue ? 'Overdue' : 'Due'} {formatDate(task.dueDate)}
+            </Typography>
           )}
         </div>
-      </div>
 
-      <div className="task-actions">
-        <button className="icon-btn" onClick={startEdit} disabled={busy} title="Edit">
-          Edit
-        </button>
-        <button className="icon-btn danger" onClick={handleDelete} disabled={busy} title="Delete">
-          Delete
-        </button>
+        <Tooltip title="Edit">
+          <IconButton
+            size="small"
+            onClick={() => onEdit(task)}
+            disabled={isBusy}
+            className="sm:opacity-0 sm:group-hover:opacity-100"
+          >
+            <EditOutlinedIcon fontSize="small" sx={{ color: colors.muted }} />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Delete">
+          <IconButton size="small" onClick={() => runAction(onDelete)} disabled={isBusy}>
+            <DeleteOutlineRoundedIcon fontSize="small" sx={{ color: colors.red }} />
+          </IconButton>
+        </Tooltip>
       </div>
-    </li>
+    </div>
   );
-}
+};
 
 export default TaskItem;
