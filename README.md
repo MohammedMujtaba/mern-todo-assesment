@@ -59,8 +59,8 @@ Each module keeps its own routes, controller, service, model and validation. Con
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/MohammedMujtaba/mern-todo.git
-cd mern-todo
+git clone https://github.com/MohammedMujtaba/mern-todo-assesment.git
+cd mern-todo-assesment
 ```
 
 ### 2. Run the backend
